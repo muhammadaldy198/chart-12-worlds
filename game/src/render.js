@@ -134,7 +134,8 @@ export function draw(ctx, world, ui) {
   clickZones.length = 0;
   const cam = cameraFor(world);
   drawSpace(ctx, world, cam, ui.time);
-  drawWorldObjects(ctx, world, cam, ui.time);
+  const modalOpen = ui.screen !== 'play' || ['surface', 'dock', 'won', 'lost'].includes(world.mode);
+  drawWorldObjects(ctx, world, cam, ui.time, !modalOpen);
   drawShip(ctx, world, cam, ui.time);
   drawParticles(ctx, world, cam);
   if (world.flarePhase !== 'calm') drawFlare(ctx, world, ui.time);
@@ -226,7 +227,7 @@ function drawSpace(ctx, world, cam, time) {
   }
 }
 
-function drawWorldObjects(ctx, world, cam, time) {
+function drawWorldObjects(ctx, world, cam, time, showLabels = true) {
   const target = world.target();
   const shipPos = toScreen(cam, world.ship.x, world.ship.y);
   const targetPos = toScreen(cam, target.x, target.y);
@@ -242,15 +243,15 @@ function drawWorldObjects(ctx, world, cam, time) {
   ctx.stroke();
   ctx.restore();
 
-  for (const planet of world.planets) drawPlanet(ctx, world, planet, cam, time);
-  for (const station of world.stations) drawStation(ctx, station, cam, time, world);
-  for (const site of world.sites) if (!site.done) drawSite(ctx, site, cam, time);
+  for (const planet of world.planets) drawPlanet(ctx, world, planet, cam, time, showLabels);
+  for (const station of world.stations) drawStation(ctx, station, cam, time, world, showLabels);
+  for (const site of world.sites) if (!site.done) drawSite(ctx, site, cam, time, showLabels);
   for (const rock of world.asteroids) drawAsteroid(ctx, rock, cam);
-  drawTargetReticle(ctx, world, target, targetPos, time);
+  if (showLabels) drawTargetReticle(ctx, world, target, targetPos, time);
   if (world.scanTarget) drawScanRing(ctx, world, cam, time);
 }
 
-function drawPlanet(ctx, world, planet, cam, time) {
+function drawPlanet(ctx, world, planet, cam, time, showLabel = true) {
   const pos = toScreen(cam, planet.x, planet.y);
   if (!onScreen(pos, planet.r * 2.4)) return;
   const r = planet.r;
@@ -365,7 +366,7 @@ function drawPlanet(ctx, world, planet, cam, time) {
   }
   // Name plate.
   const labelY = pos.y + r + (planet.ring ? 52 : 30);
-  if (labelY > 76 && labelY < 648) {
+  if (showLabel && labelY > 76 && labelY < 648) {
     const name = planet.charted ? planet.name : 'UNCHARTED SIGNAL';
     const sub = planet.charted
       ? planet.kind + (planet.sampled ? ' · sample aboard ✓' : ' · ' + planet.sample)
@@ -399,7 +400,7 @@ function drawRingHalf(ctx, pos, r, accent, front) {
   ctx.restore();
 }
 
-function drawStation(ctx, station, cam, time, world) {
+function drawStation(ctx, station, cam, time, world, showLabel = true) {
   const pos = toScreen(cam, station.x, station.y);
   if (!onScreen(pos, 260)) return;
   ctx.save();
@@ -461,6 +462,7 @@ function drawStation(ctx, station, cam, time, world) {
   ctx.arc(0, -56, 4, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+  if (!showLabel) return;
   const d = Math.round(distance(world.ship.x, world.ship.y, station.x, station.y));
   ctx.fillStyle = 'rgba(5,14,28,0.78)';
   roundRect(ctx, pos.x - 92, pos.y + 54, 184, 38, 8);
@@ -472,7 +474,7 @@ function drawStation(ctx, station, cam, time, world) {
   text(ctx, (station.home ? 'home port' : 'dock · refuel · upgrade') + ' · ' + d + ' m', pos.x, pos.y + 87, 11, PALETTE.muted, 600, 'center');
 }
 
-function drawSite(ctx, site, cam, time) {
+function drawSite(ctx, site, cam, time, showLabel = true) {
   const pos = toScreen(cam, site.x, site.y);
   if (!onScreen(pos, 240)) return;
   ctx.save();
@@ -524,6 +526,7 @@ function drawSite(ctx, site, cam, time) {
     ctx.fill();
   }
   ctx.restore();
+  if (!showLabel) return;
   text(ctx, site.name, pos.x, pos.y + 58, 13.5, PALETTE.amber, 800, 'center');
   text(ctx, site.kind + ' · hold F to scan', pos.x, pos.y + 75, 11, PALETTE.muted, 600, 'center');
 }
