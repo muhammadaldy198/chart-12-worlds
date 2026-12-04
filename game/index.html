@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart 12 Worlds — Space Exploration</title>
+<meta name="description" content="Scan, land and sample twelve worlds, manage fuel, oxygen and hull, then bring the chart home.">
+<style>
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #040914;
+    display: grid; place-items: center;
+  }
+  #game { display: block; touch-action: none; outline: none; }
+  #rotate { display: none; color: #93a9c4; font: 600 14px system-ui, sans-serif; }
+  @media (orientation: portrait) and (max-width: 640px) {
+    body { grid-template-rows: 1fr auto 1fr; }
+    #rotate { display: block; text-align: center; padding: 12px; }
+  }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Chart 12 Worlds: fly the survey ship, scan and land on twelve planets, collect samples, dock for fuel and upgrades, and bring the chart home"></canvas>
+<p id="rotate">Rotate your phone sideways for the full star chart.</p>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
