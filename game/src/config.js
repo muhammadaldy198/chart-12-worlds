@@ -19,7 +19,7 @@ export const RANGES = { scan: 430, land: 235, dock: 215, collect: 300 };
 
 export const PALETTE = {
   ink: '#eaf6ff', muted: '#93a9c4', faint: '#5d7392',
-  panel: 'rgba(7,17,34,0.88)', panelEdge: 'rgba(110,205,255,0.42)',
+  panel: '#071122', panelEdge: 'rgba(110,205,255,0.42)',
   cyan: '#62dcff', teal: '#35e0c2', amber: '#ffc857', coral: '#ff7a66',
   green: '#7ee787', violet: '#b79cff', deep: '#040914',
 };
